@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arnav's Game World — Admin & Wallet Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a13;color:#f5f6ff;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;background:#111329;border-bottom:1px solid #292d4a;position:sticky;top:0}
+.brand{font-weight:900;font-size:20px;background:linear-gradient(90deg,#13e5ef,#c72cff,#f000a8);-webkit-background-clip:text;color:transparent}
+button{border:0;border-radius:10px;padding:11px 15px;background:#15e2ed;color:#07121a;font-weight:800;cursor:pointer}
+button.purple{background:linear-gradient(90deg,#a000ff,#e900b4);color:white}button.dark{background:#242744;color:#eee}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#111329}
+nav button{background:#242744;color:#d8dcf5}nav button.active{background:#b500ed;color:white}
+main{max-width:1100px;margin:auto;padding:24px 18px}.view{display:none}.view.active{display:block}
+h1{font-size:32px}.muted{color:#aab0ca}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#151831;border:1px solid #292e50;border-radius:16px;padding:18px;margin-bottom:15px}
+.stat{font-size:28px;font-weight:900;color:#45e8f1}.game{overflow:hidden;padding:0}.game .art{height:130px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#17344c,#5b155d)}.game .inside{padding:16px}
+input,select{width:100%;padding:12px;margin:8px 0;background:#0b0d1b;border:1px solid #343957;border-radius:9px;color:white}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid #2b3050;font-size:13px}
+.small{font-size:12px}.notice{color:#ffdb83;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px;z-index:5}.modal .card{width:100%;max-width:400px}
+footer{text-align:center;color:#7e85a3;padding:25px}
+</style>
+</head>
+<body>
+<header><div class="brand">🎮 Arnav's Game World</div><div><span id="headerUser">Guest</span> <button class="purple" onclick="openAuth()">Sign In</button></div></header>
+<nav>
+<button class="active" onclick="show('home',this)">Home / Games</button>
+<button onclick="show('wallet',this)">My Wallet</button>
+<button onclick="show('withdraw',this)">Withdraw</button>
+<button onclick="show('admin',this)">Admin Panel</button>
+</nav>
+<main>
+<section id="home" class="view active">
+<h1>Enter the <span style="color:#c52cff">Game Universe</span></h1><p class="muted">Choose a game, play the demo and collect virtual coins.</p>
+<div class="grid" id="gameList">
+<div class="card game"><div class="art">🪱</div><div class="inside"><small>ARCADE</small><h3>Worms Zone</h3><p class="muted">Collect and grow.</p><button onclick="play('Worms Zone')">Play & Earn Demo Coins</button></div></div>
+<div class="card game"><div class="art">🚌</div><div class="inside"><small>RACING</small><h3>Bus Parking</h3><p class="muted">Park with precision.</p><button onclick="play('Bus Parking')">Play & Earn Demo Coins</button></div></div>
+<div class="card game"><div class="art">🏍️</div><div class="inside"><small>RACING</small><h3>Moto X3 War</h3><p class="muted">Ride and jump.</p><button onclick="play('Moto X3 War')">Play & Earn Demo Coins</button></div></div>
+<div class="card game"><div class="art">🧩</div><div class="inside"><small>PUZZLE</small><h3>Brain Puzzle</h3><p class="muted">Guess a number.</p><button onclick="play('Brain Puzzle')">Play & Earn Demo Coins</button></div></div>
+</div>
+</section>
+<section id="wallet" class="view"><h1>🪙 My Wallet</h1><div class="card"><p>Virtual Coin Balance</p><div class="stat" id="balance">0 Coins</div><p class="muted">Coins are demo points only; not real money.</p></div><button onclick="show('home',document.querySelector('nav button'))">Play Games</button></section>
+<section id="withdraw" class="view"><h1>💸 Withdrawal Requests</h1><div class="card"><h3>Request a demo withdrawal</h3><input id="paypal" placeholder="PayPal email address"><input id="withdrawCoins" type="number" min="1" placeholder="Coins amount"><button class="purple" onclick="requestWithdraw()">Submit Request</button><p class="notice">Demo only. No real payment is processed or sent.</p></div><h3>Your requests</h3><div class="card"><table><thead><tr><th>Email</th><th>Coins</th><th>Status</th></tr></thead><tbody id="requests"></tbody></table></div></section>
+<section id="admin" class="view"><h1>🛠 Admin Dashboard</h1><p class="notice">Demo admin screen—real admin access must be protected on a server.</p><div class="grid"><div class="card"><p>Total Demo Users</p><div class="stat" id="usersCount">1</div></div><div class="card"><p>Withdrawal Requests</p><div class="stat" id="reqCount">0</div></div><div class="card"><p>Games Listed</p><div class="stat">4</div></div></div><div class="card"><h3>Manage Withdrawal Requests</h3><table><thead><tr><th>Email</th><th>Coins</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div><div class="card"><h3>Add a Game Card</h3><input id="newGame" placeholder="Game name"><select id="newCategory"><option>ARCADE</option><option>RACING</option><option>ACTION</option><option>ADVENTURE</option></select><button onclick="addGame()">Add Demo Game</button><p class="muted small">This only adds a visual game card; it does not include a playable game file.</p></div></section>
+</main>
+<footer>Game World Demo • Virtual coins only • No real money payouts</footer>
+<div class="modal" id="auth"><div class="card"><button class="dark" style="float:right" onclick="closeAuth()">✕</button><h2>Sign In / Register</h2><input id="loginName" placeholder="Username"><input id="loginPass" type="password" placeholder="Password"><button class="purple" onclick="login()">Continue</button><p class="notice">Demo login only; accounts are not securely stored.</p><p id="authMsg"></p></div></div>
+<script>
+let username='Guest',coins=0,requests=[],users=new Set(),adminMode=false;
+function update(){document.getElementById('balance').textContent=coins+' Coins';document.getElementById('headerUser').textContent=username;document.getElementById('reqCount').textContent=requests.length;document.getElementById('usersCount').textContent=Math.max(users.size,1);drawRequests()}
+function show(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');update()}
+function openAuth(){document.getElementById('auth').style.display='flex'}function closeAuth(){document.getElementById('auth').style.display='none'}
+function login(){let n=document.getElementById('loginName').value.trim();if(!n){document.getElementById('authMsg').textContent='Enter a username';return}username=n;users.add(n);closeAuth();update();alert('Welcome '+username+'! Demo login successful.')}
+function play(game){let reward=Math.floor(Math.random()*6)+1;coins+=reward;update();alert(game+' demo played! +'+reward+' virtual coins.')}
+function requestWithdraw(){let email=document.getElementById('paypal').value.trim(),amount=Number(document.getElementById('withdrawCoins').value);if(!email.includes('@'))return alert('Enter a valid email');if(amount<1||amount>coins)return alert('Not enough coins');requests.push({email,amount,status:'Pending'});coins-=amount;update();alert('Demo request submitted. No real payment will be sent.')}
+function drawRequests(){let rows=requests.map((r,i)=>`<tr><td>${safe(r.email)}</td><td>${r.amount}</td><td>${r.status}</td></tr>`).join('');document.getElementById('requests').innerHTML=rows;document.getElementById('adminRequests').innerHTML=requests.map((r,i)=>`<tr><td>${safe(r.email)}</td><td>${r.amount}</td><td><button onclick="approve(${i})">Mark reviewed</button></td></tr>`).join('')}
+function approve(i){requests[i].status='Reviewed (demo)';update()}
+function addGame(){let n=document.getElementById('newGame').value.trim(),c=document.getElementById('newCategory').value;if(!n)return alert('Enter game name');let el=document.createElement('div');el.className='card game';el.innerHTML=`<div class="art">🎮</div><div class="inside"><small>${safe(c)}</small><h3>${safe(n)}</h3><p class="muted">New game card</p><button onclick="play('${safe(n)}')">Play Demo</button></div>`;document.getElementById('gameList').appendChild(el);document.getElementById('newGame').value='';alert('Game card added')}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+update();
+</script>
+</body>
+</html>
